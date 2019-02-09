@@ -27,7 +27,7 @@ describe('Error handler', () => {
         const errorCodeUnauthorized = {code: 401, message: 'Invalid Session'};
 
         const expectedErrorActionUnauthorized = {
-            type: 'error/ERROR_FETCH',
+            type: 'alert/ERROR_FETCH',
             error: errorCodeUnauthorized,
         };
 
