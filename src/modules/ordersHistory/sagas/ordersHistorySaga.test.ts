@@ -2,9 +2,10 @@ import MockAdapter from 'axios-mock-adapter';
 import { MockStoreEnhanced } from 'redux-mock-store';
 import createSagaMiddleware, { SagaMiddleware } from 'redux-saga';
 import { mockNetworkError, setupMockAxios, setupMockStore } from '../../../helpers/jest';
-import { fetchError, Order, rootSaga } from '../../index';
+import { fetchError, rootSaga } from '../../index';
+import { convertOrderAPI } from '../../openOrders/helpers';
+import { OrderAPI } from '../../types';
 import { userOrdersHistoryData, userOrdersHistoryError, userOrdersHistoryFetch } from '../actions';
-
 
 describe('Orders History', () => {
     let store: MockStoreEnhanced;
@@ -27,33 +28,41 @@ describe('Orders History', () => {
         message: 'Server error',
     };
 
-    const fakeHistory: Order[] = [
+    const fakeHistory: OrderAPI[] = [
         {
             id: 162,
             side: 'buy',
-            price: 0.3,
+            price: '0.3',
             state:'wait',
             created_at: '2018-11-29T16:54:46+01:00',
             volume: '123.1234',
             remaining_volume: '123.1234',
             executed_volume: '0.0',
-            trades_count: 0,
+            market: 'ethbtc',
+            ord_type: 'limit',
+            avg_price: '0.2',
         },
         {
             id: 16,
             side: 'sell',
-            price: 0.3,
+            price: '0.3',
             state: 'wait',
             created_at: '2018-11-20T10:24:48+01:00',
             volume: '123.1234',
             remaining_volume: '123.1234',
             executed_volume: '0.0',
-            trades_count: 0,
+            market: 'ethbtc',
+            ord_type: 'limit',
+            avg_price: '0.2',
         },
     ];
     const fakeHeaders = { total: 2 };
     const fakeFetchPayloadFirstPage = { pageIndex: 0, type: 'all', limit: 25 };
-    const fakeSuccessPayloadFirstPage = { list: fakeHistory, pageIndex: 0, total: fakeHeaders.total };
+    const fakeSuccessPayloadFirstPage = {
+        list: fakeHistory.map(convertOrderAPI),
+        pageIndex: 0,
+        total: fakeHeaders.total,
+    };
 
 
     const mockOrdersHistory = () => {
